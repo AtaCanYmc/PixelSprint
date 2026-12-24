@@ -6,6 +6,8 @@
 
 A session is identified by a slug such as `retro-demo-sprint-1`. The active session is stored in the URL hash `#session=<id>`, so the link can be bookmarked or shared. The dashboard lists sessions saved in the current browser.
 
+The three columns are Went Well, Needs Improvement and Action Items. Their headers show an icon, with the name in the tooltip.
+
 ## Session Host
 
 The browser that creates a session adds its ID to `pixelsprint_hosted_sessions`. That browser is the host for the session.
@@ -23,7 +25,7 @@ Host status is not authenticated. Clearing site data removes it. Copying the key
 
 ## Card Masking
 
-While cards are masked, every client renders card text as hidden. The host toggles the state and it is sent as `TOGGLE_REVEAL_CARDS`. Use it for a silent writing phase before discussion.
+New sessions start masked. While cards are masked, every client renders card text as hidden. The host toggles the state and it is sent as `TOGGLE_REVEAL_CARDS`. Use it for a silent writing phase before discussion.
 
 ## Timer
 
@@ -34,7 +36,7 @@ While cards are masked, every client renders card text as hidden. The host toggl
 | Extend           | Adds 2 or 5 minutes. Clears the expired state. |
 | Reset            | Removes the timer.                             |
 
-The host browser ticks every second and broadcasts `UPDATE_TIMER`. When the countdown reaches zero, `isExpired` becomes true and participants get an alert instead of the add-card modal. The host can still add cards and can extend the timer to reopen entry.
+The host broadcasts `UPDATE_TIMER` when the timer starts, pauses, resumes, is extended, is reset or expires. It does not broadcast each tick. When the countdown reaches zero, `isExpired` becomes true and participants get an alert instead of the add-card modal. The host can still add cards and can extend the timer to reopen entry.
 
 ```mermaid
 stateDiagram-v2
@@ -52,7 +54,7 @@ stateDiagram-v2
 
 ## Voting
 
-Each device can cast one upvote or downvote per card. The vote is remembered locally so a reload does not allow a second vote.
+Each device can cast one upvote or downvote per card. Clicking the same arrow again removes the vote, and clicking the other arrow switches it. The vote is remembered locally so a reload does not allow a second vote. Clearing site data does.
 
 ## Export
 

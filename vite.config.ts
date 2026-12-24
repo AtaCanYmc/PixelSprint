@@ -3,6 +3,11 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
   base: './',
+  build: {
+    rolldownOptions: {
+      input: ['index.html', 'about.html']
+    }
+  },
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',
@@ -10,7 +15,7 @@ export default defineConfig({
       manifest: {
         name: 'PixelSprint - Retro Sprint Retrospective',
         short_name: 'PixelSprint',
-        description: "90'lar Windows 95 ve Terminal temalı, anonim Sprint Sonu Retrospektif panosu.",
+        description: 'Anonymous sprint retrospective board with a Windows 95 look.',
         theme_color: '#000080',
         background_color: '#008080',
         display: 'standalone',

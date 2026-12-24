@@ -90,6 +90,7 @@ export interface Translations {
   aboutDesc2: string;
   aboutDesc3: string;
   aboutDesc4: string;
+  aboutPageLink: string;
 
   // PWA Guide Modal
   modalPwaTitle: string;
@@ -265,6 +266,7 @@ export const locales: Record<Language, Translations> = {
     aboutDesc2: '%100 Anonim: Hiçbir kullanıcı adı veya ID kaydedilmez.',
     aboutDesc3: 'WebRTC P2P Real-time Sync: Cihazlar arası anlık canlı senkronizasyon.',
     aboutDesc4: 'Offline Destekli (PWA): İnternet bağlantısı olmadan da çalışır.',
+    aboutPageLink: 'Proje sayfası',
 
     modalPwaTitle: 'PixelSprint.exe - Mobil Kurulum Rehberi',
     pwaHeading: 'Ana Ekrana Uygulama Olarak Ekle',
@@ -432,6 +434,7 @@ export const locales: Record<Language, Translations> = {
     aboutDesc2: '100% Anonymous: No usernames or user IDs stored.',
     aboutDesc3: 'WebRTC P2P Real-time Sync: Instant multi-device live sync.',
     aboutDesc4: 'Offline Ready (PWA): Works completely without an internet connection.',
+    aboutPageLink: 'Project page',
 
     modalPwaTitle: 'PixelSprint.exe - Mobile Setup Guide',
     pwaHeading: 'Add to Home Screen as an App',
@@ -598,6 +601,7 @@ export const locales: Record<Language, Translations> = {
     aboutDesc2: "100% Anonyme : Aucun nom d'utilisateur ni ID stocké.",
     aboutDesc3: 'WebRTC P2P Sync Temps Réel : Synchronisation en direct entre appareils.',
     aboutDesc4: 'Prêt pour le Mode Hors Ligne (PWA) : Fonctionne entièrement sans connexion Internet.',
+    aboutPageLink: 'Page du projet',
 
     modalPwaTitle: "PixelSprint.exe - Guide d'Installation Mobile",
     pwaHeading: "Ajouter à l'Écran d'Accueil",
