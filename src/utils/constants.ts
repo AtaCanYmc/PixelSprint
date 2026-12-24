@@ -12,6 +12,10 @@ export const STORAGE_KEYS = {
   SOUND: 'pixelsprint_sound_v1'
 } as const;
 
+export const DEMO_ID_PREFIX = 'retro-demo';
+/** Up to 1.3.0 every visitor had this demo session, so they all shared one public room. Never open it. */
+export const SHARED_DEMO_ID = 'retro-demo-sprint-1';
+
 export const RETRO_CODENAMES: readonly string[] = [
   'FloppyDisk-95',
   'Agent-404',

@@ -11,8 +11,8 @@ import {
   RealtimeMessage,
   RetroTimerState
 } from '../types';
-import { STORAGE_KEYS, INITIAL_DEMO_CARDS } from '../utils/constants';
-import { generateAnonymousCodename, getCurrentTimeString } from '../utils/helpers';
+import { STORAGE_KEYS, INITIAL_DEMO_CARDS, DEMO_ID_PREFIX, SHARED_DEMO_ID } from '../utils/constants';
+import { generateAnonymousCodename, generateSessionId, getCurrentTimeString } from '../utils/helpers';
 import { audioSynth } from './audio';
 import { realtimeSync, RealtimeReply } from './sync';
 
@@ -89,6 +89,7 @@ class RetroStore {
   private listeners: StateChangeListener[] = [];
 
   public init(): void {
+    this.migrateSharedDemo();
     this.loadHostedSessions();
     this.loadCardsRevealed();
     this.loadTimerState();
@@ -101,6 +102,44 @@ class RetroStore {
     window.addEventListener('hashchange', () => {
       this.checkUrlHash();
     });
+  }
+
+  /** Move data saved under the shared demo ID to an ID of this visitor's own. */
+  private migrateSharedDemo(): void {
+    const read = <T>(key: string, fallback: T): T => {
+      try {
+        return (JSON.parse(localStorage.getItem(key) || 'null') as T) ?? fallback;
+      } catch (e) {
+        return fallback;
+      }
+    };
+
+    const sessions = read<RetroSession[]>(STORAGE_KEYS.SESSIONS, []);
+    const demo = sessions.find((s) => s.id === SHARED_DEMO_ID);
+    if (!demo) return;
+    demo.id = generateSessionId(DEMO_ID_PREFIX);
+
+    const prefixes = [STORAGE_KEYS.CARDS_PREFIX, STORAGE_KEYS.DELETED_PREFIX];
+    prefixes.forEach((prefix) => {
+      const saved = localStorage.getItem(prefix + SHARED_DEMO_ID);
+      if (saved !== null) localStorage.setItem(prefix + demo.id, saved);
+    });
+
+    ['pixelsprint_cards_revealed', 'pixelsprint_timer_state'].forEach((key) => {
+      const map = read<Record<string, unknown>>(key, {});
+      if (SHARED_DEMO_ID in map) {
+        map[demo.id] = map[SHARED_DEMO_ID];
+        localStorage.setItem(key, JSON.stringify(map));
+      }
+    });
+
+    // Nobody else knows the new ID, so this visitor is its host even if they had joined as a guest
+    const hosted = read<string[]>('pixelsprint_hosted_sessions', []).filter((id) => id !== SHARED_DEMO_ID);
+    localStorage.setItem('pixelsprint_hosted_sessions', JSON.stringify([...hosted, demo.id]));
+
+    // The old copies go last, so an interrupted migration can run again
+    localStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
+    prefixes.forEach((prefix) => localStorage.removeItem(prefix + SHARED_DEMO_ID));
   }
 
   private loadTimerState(): void {
@@ -299,9 +338,6 @@ class RetroStore {
       } catch (e) {
         this.hostedSessionIds = [];
       }
-    } else {
-      this.hostedSessionIds = ['retro-demo-sprint-1'];
-      this.saveHostedSessions();
     }
   }
 
@@ -544,7 +580,7 @@ class RetroStore {
       }
     } else {
       const demoSession: RetroSession = {
-        id: 'retro-demo-sprint-1',
+        id: generateSessionId(DEMO_ID_PREFIX),
         title: 'Demo Sprint Retrospective',
         createdAt: new Date().toLocaleDateString(),
         updatedAt: getCurrentTimeString(),
@@ -552,7 +588,11 @@ class RetroStore {
       };
       this.sessions = [demoSession];
       localStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify(this.sessions));
-      localStorage.setItem(STORAGE_KEYS.CARDS_PREFIX + demoSession.id, JSON.stringify(INITIAL_DEMO_CARDS));
+      this.hostedSessionIds.unshift(demoSession.id);
+      this.saveHostedSessions();
+      // Votes are stored per card ID, so another visitor's demo must not reuse these card IDs
+      const demoCards = INITIAL_DEMO_CARDS.map((c) => ({ ...c, id: `${c.id}-${demoSession.id}` }));
+      localStorage.setItem(STORAGE_KEYS.CARDS_PREFIX + demoSession.id, JSON.stringify(demoCards));
     }
   }
 
@@ -562,7 +602,7 @@ class RetroStore {
 
   public createSession(title: string): RetroSession {
     const cleanTitle = title.trim() || 'Sprint Retrospective';
-    const id = 'retro-' + Date.now().toString(36) + '-' + Math.random().toString(36).substr(2, 4);
+    const id = generateSessionId();
     const newSession: RetroSession = {
       id,
       title: cleanTitle,
@@ -583,11 +623,20 @@ class RetroStore {
   }
 
   public setActiveSession(rawSessionId: string): void {
-    const sessionId = rawSessionId
+    let sessionId = rawSessionId
       .trim()
       .replace(/[^a-zA-Z0-9_-]/g, '')
       .slice(0, MAX_ID_LEN);
     if (!sessionId) return;
+    if (sessionId === SHARED_DEMO_ID) {
+      // Old links and typed IDs lead to this visitor's own demo, or to the dashboard once it is deleted
+      const ownDemo = this.sessions.find((s) => s.id.startsWith(`${DEMO_ID_PREFIX}-`) && this.isHost(s.id));
+      if (!ownDemo) {
+        this.exitSession();
+        return;
+      }
+      sessionId = ownDemo.id;
+    }
     let session = this.sessions.find((s) => s.id === sessionId);
     if (!session) {
       session = {
