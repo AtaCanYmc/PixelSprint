@@ -41,6 +41,15 @@ class RealtimeSyncEngine {
 
   constructor() {
     this.clientId = 'client-' + Date.now().toString(36) + '-' + Math.random().toString(36).substring(2, 6);
+
+    // Closing a tab does not close its WebRTC connections, so the other devices would wait about
+    // 15 seconds for them to fail. `pageshow` follows only if the browser restores this page.
+    window.addEventListener('pagehide', () => {
+      const sessionId = this.currentSessionId;
+      if (!sessionId) return;
+      this.disconnect();
+      window.addEventListener('pageshow', () => this.init(sessionId), { once: true });
+    });
   }
 
   public init(sessionId: string): void {
