@@ -6,7 +6,7 @@ Anonymous sprint retrospectives in the browser. No account, no application serve
 
 [**Open the app**](https://atacanymc.com.tr/PixelSprint/) · [Project page](https://atacanymc.com.tr/PixelSprint/about.html) · [Facilitator guide](docs/facilitator-guide.md) · [Developer docs](docs/README.md)
 
-[![Version](https://img.shields.io/badge/version-v1.4.0)](https://github.com/AtaCanYmc/PixelSprint/releases) <!-- x-release-please-version -->
+[![Version](https://img.shields.io/github/v/release/AtaCanYmc/PixelSprint?label=version&color=blue)](https://github.com/AtaCanYmc/PixelSprint/releases)
 [![CI](https://github.com/AtaCanYmc/PixelSprint/actions/workflows/ci.yml/badge.svg)](https://github.com/AtaCanYmc/PixelSprint/actions/workflows/ci.yml)
 [![Deploy](https://github.com/AtaCanYmc/PixelSprint/actions/workflows/deploy.yml/badge.svg)](https://github.com/AtaCanYmc/PixelSprint/actions/workflows/deploy.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
