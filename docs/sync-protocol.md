@@ -90,7 +90,7 @@ A device that opens a session sends `REQUEST_SYNC`. A connected peer replies wit
 
 When the hub closes, reloads or drops off the network, each guest tries to claim `pxs-host-<sessionId>` again. The first one to get it becomes the hub. The others get `unavailable-id`, dial the new hub and merge as on any join, so cards added during the gap reach everyone. A returning hub takes the same path and usually comes back as a guest.
 
-- A closed or reloaded hub is noticed at once. A crashed or sleeping one is noticed when WebRTC reports the connection as `failed`, about 15 seconds later in Chrome.
+- A closed or reloaded hub is noticed at once, because every page closes its connections on `pagehide`. A page restored with the Back button connects again. A crashed or sleeping one is noticed when WebRTC reports the connection as `failed`, about 15 seconds later in Chrome.
 - The wait before attempt _n_ is random, between half and all of `500 ms × 2ⁿ` (_n_ starts at 0), capped at 30 seconds. It resets once the device is connected.
 - An attempt that gets no answer within 15 seconds counts as failed.
 - While `navigator.onLine` is false no attempt is scheduled. The next one follows the browser's `online` event.
