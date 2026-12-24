@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.4.0](https://github.com/AtaCanYmc/PixelSprint/compare/v1.3.0...v1.4.0) (2026-12-24)
+
+
+### Features
+
+* **site:** add project page and refresh documentation ([#75](https://github.com/AtaCanYmc/PixelSprint/issues/75)) ([a5291d5](https://github.com/AtaCanYmc/PixelSprint/commit/a5291d56e6e98094938d70f297b26f953342100f))
+* **ui:** modernize web platform primitives, OKLCH tokens, and docs ([383c049](https://github.com/AtaCanYmc/PixelSprint/commit/383c04933041262cdf4d01be0bd71afd792adc4c))
+
+
+### Bug Fixes
+
+* **security:** sanitize export outputs, validate P2P payloads, and patch dependencies ([23ca413](https://github.com/AtaCanYmc/PixelSprint/commit/23ca413d51be9aedfc5872eeb071473e2fd8cddd))
+* **session:** give every visitor their own demo session ([466c0b0](https://github.com/AtaCanYmc/PixelSprint/commit/466c0b05daea50f54a843bd1d0f132a120db3318))
+* **sync:** deliver the full board to late joiners and relay guest events ([#76](https://github.com/AtaCanYmc/PixelSprint/issues/76)) ([466c0b0](https://github.com/AtaCanYmc/PixelSprint/commit/466c0b05daea50f54a843bd1d0f132a120db3318))
+* **sync:** recover when the hub closes, reloads or crashes ([#77](https://github.com/AtaCanYmc/PixelSprint/issues/77)) ([f5da367](https://github.com/AtaCanYmc/PixelSprint/commit/f5da36791c9aed4f98bf194f3549d1c5e3f1fc5b))
+
 ## [1.3.0](https://github.com/AtaCanYmc/PixelSprint/compare/v1.2.0...v1.3.0) (2026-08-26)
 
 ### Features
