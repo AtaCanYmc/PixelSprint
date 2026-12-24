@@ -9,6 +9,7 @@ All persistent state is in `window.localStorage` of the browser profile. Nothing
 | `pixelsprint_sessions_v1`        | Array of saved sessions.                                |
 | `pixelsprint_active_session_v1`  | ID of the last opened session.                          |
 | `pixelsprint_cards_session_<id>` | Cards for one session.                                  |
+| `pixelsprint_deleted_cards_<id>` | Deleted card IDs, so a merge does not revive them.      |
 | `pixelsprint_user_votes`         | Map of card ID to `up`, `down` or null for this device. |
 | `pixelsprint_hosted_sessions`    | Session IDs this browser hosts.                         |
 | `pixelsprint_cards_revealed`     | Map of session ID to reveal flag.                       |
