@@ -387,16 +387,18 @@ class RetroStore {
           }
           break;
 
-        case 'DELETE_CARD':
-          if (typeof msg.payload?.id === 'string') {
-            this.rememberDeleted([msg.payload.id]);
-            this.cards = this.cards.filter((c) => c.id !== msg.payload.id);
-            delete this.userVotes[msg.payload.id];
+        case 'DELETE_CARD': {
+          this.rememberDeleted(msg.payload?.ids ?? [msg.payload?.id]);
+          const removed = this.cards.filter((c) => this.deletedCardIds.has(c.id));
+          if (removed.length > 0) {
+            this.cards = this.cards.filter((c) => !this.deletedCardIds.has(c.id));
+            removed.forEach((c) => delete this.userVotes[c.id]);
             this.saveUserVotes();
             this.saveCardsForActiveSession();
             audioSynth.playDelete();
           }
           break;
+        }
 
         case 'CLEAR_CARDS':
           this.rememberDeleted(this.cards.map((c) => c.id));
@@ -451,7 +453,8 @@ class RetroStore {
                 rawList
                   .slice(0, MAX_CARDS_PER_SESSION)
                   .map((item: unknown) => sanitizeIncomingCard(item))
-                  .filter((c: RetroCard | null): c is RetroCard => c !== null)
+                  .filter((c: RetroCard | null): c is RetroCard => c !== null),
+                Array.isArray(msg.payload.deletedIds) ? msg.payload.deletedIds : []
               );
 
               if (!Array.isArray(msg.payload)) {
@@ -481,7 +484,7 @@ class RetroStore {
    * Merge a peer's board into ours. The peer wins for cards both sides have. Cards and deletions
    * the peer has not seen are kept and sent on, so a connect never loses or revives a card.
    */
-  private mergeCards(incoming: RetroCard[]): void {
+  private mergeCards(incoming: RetroCard[], peerDeletedIds: unknown[]): void {
     const incomingIds = new Set(incoming.map((c) => c.id));
     const kept = incoming.filter((c) => !this.deletedCardIds.has(c.id));
     const localOnly = this.cards
@@ -489,9 +492,11 @@ class RetroStore {
       .slice(0, MAX_CARDS_PER_SESSION - kept.length);
     this.cards = [...localOnly, ...kept];
 
-    incoming
-      .filter((c) => this.deletedCardIds.has(c.id))
-      .forEach((c) => realtimeSync.broadcast('DELETE_CARD', { id: c.id }));
+    const knownToPeer = new Set(peerDeletedIds);
+    const unseenDeletions = [...this.deletedCardIds].filter((id) => !knownToPeer.has(id));
+    if (unseenDeletions.length > 0) {
+      realtimeSync.broadcast('DELETE_CARD', { ids: unseenDeletions });
+    }
     // Receivers prepend each card, so send the oldest first to end up in the same order
     localOnly.reverse().forEach((c) => realtimeSync.broadcast('ADD_CARD', c));
   }

@@ -50,7 +50,7 @@ On connect, only the joining guest sends `REQUEST_SYNC`. It merges the reply int
 
 - Cards both sides have take the hub's version.
 - Cards only the guest has are kept and sent on as `ADD_CARD`.
-- Deleted cards stay deleted. Each client remembers deleted card IDs and shares them as `deletedIds` in `SYNC_STATE`.
+- Deleted cards stay deleted. Each client remembers deleted card IDs and shares them as `deletedIds` in `SYNC_STATE`. The guest sends deletions the hub does not know yet as one `DELETE_CARD` with an `ids` array.
 
 ## Event Catalog
 
