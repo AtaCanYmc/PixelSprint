@@ -60,9 +60,11 @@ export type RealtimeEventType =
   | 'REQUEST_SYNC';
 
 export interface RealtimeMessage {
+  id?: string; // Absent on messages from clients older than the relay
   type: RealtimeEventType;
   sessionId: string;
   senderId: string;
+  targetId?: string; // Set on replies; every other client ignores the message
   timestamp: number;
   payload?: any;
 }

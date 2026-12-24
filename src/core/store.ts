@@ -14,7 +14,7 @@ import {
 import { STORAGE_KEYS, INITIAL_DEMO_CARDS } from '../utils/constants';
 import { generateAnonymousCodename, getCurrentTimeString } from '../utils/helpers';
 import { audioSynth } from './audio';
-import { realtimeSync } from './sync';
+import { realtimeSync, RealtimeReply } from './sync';
 
 import { i18n } from '../i18n';
 
@@ -25,6 +25,7 @@ const MAX_CARDS_PER_SESSION = 500;
 const MAX_CARD_TEXT_LEN = 2000;
 const MAX_AUTHOR_LEN = 64;
 const MAX_ID_LEN = 80;
+const MAX_DELETED_IDS = 1000;
 
 function sanitizeIncomingCard(raw: unknown): RetroCard | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -78,6 +79,7 @@ class RetroStore {
   private sessions: RetroSession[] = [];
   private activeSessionId: string | null = null;
   private cards: RetroCard[] = [];
+  private deletedCardIds: Set<string> = new Set();
   private userVotes: Record<string, UserVoteState> = {};
   private cardsRevealedMap: Record<string, boolean> = {};
   private timerMap: Record<string, RetroTimerState> = {};
@@ -339,12 +341,13 @@ class RetroStore {
   }
 
   private setupRealtimeListeners(): void {
-    realtimeSync.onMessage((msg: RealtimeMessage) => {
+    realtimeSync.onMessage((msg: RealtimeMessage, reply: RealtimeReply) => {
       switch (msg.type) {
         case 'ADD_CARD': {
           const validCard = sanitizeIncomingCard(msg.payload);
           if (
             validCard &&
+            !this.deletedCardIds.has(validCard.id) &&
             this.cards.length < MAX_CARDS_PER_SESSION &&
             !this.cards.some((c) => c.id === validCard.id)
           ) {
@@ -386,6 +389,7 @@ class RetroStore {
 
         case 'DELETE_CARD':
           if (typeof msg.payload?.id === 'string') {
+            this.rememberDeleted([msg.payload.id]);
             this.cards = this.cards.filter((c) => c.id !== msg.payload.id);
             delete this.userVotes[msg.payload.id];
             this.saveUserVotes();
@@ -395,6 +399,7 @@ class RetroStore {
           break;
 
         case 'CLEAR_CARDS':
+          this.rememberDeleted(this.cards.map((c) => c.id));
           this.cards = [];
           this.userVotes = {};
           this.saveUserVotes();
@@ -425,8 +430,9 @@ class RetroStore {
           break;
 
         case 'REQUEST_SYNC':
-          realtimeSync.broadcast('SYNC_STATE', {
+          reply('SYNC_STATE', {
             cards: this.cards,
+            deletedIds: [...this.deletedCardIds],
             revealed: this.isCardsRevealed(),
             timerState: this.getTimerState()
           });
@@ -440,10 +446,13 @@ class RetroStore {
                 ? msg.payload.cards
                 : null;
             if (rawList) {
-              this.cards = rawList
-                .slice(0, MAX_CARDS_PER_SESSION)
-                .map((item: unknown) => sanitizeIncomingCard(item))
-                .filter((c: RetroCard | null): c is RetroCard => c !== null);
+              this.rememberDeleted(msg.payload.deletedIds);
+              this.mergeCards(
+                rawList
+                  .slice(0, MAX_CARDS_PER_SESSION)
+                  .map((item: unknown) => sanitizeIncomingCard(item))
+                  .filter((c: RetroCard | null): c is RetroCard => c !== null)
+              );
 
               if (!Array.isArray(msg.payload)) {
                 if (msg.payload.revealed !== undefined && this.activeSessionId) {
@@ -466,6 +475,45 @@ class RetroStore {
           break;
       }
     });
+  }
+
+  /**
+   * Merge a peer's board into ours. The peer wins for cards both sides have. Cards and deletions
+   * the peer has not seen are kept and sent on, so a connect never loses or revives a card.
+   */
+  private mergeCards(incoming: RetroCard[]): void {
+    const incomingIds = new Set(incoming.map((c) => c.id));
+    const kept = incoming.filter((c) => !this.deletedCardIds.has(c.id));
+    const localOnly = this.cards
+      .filter((c) => !incomingIds.has(c.id) && !this.deletedCardIds.has(c.id))
+      .slice(0, MAX_CARDS_PER_SESSION - kept.length);
+    this.cards = [...localOnly, ...kept];
+
+    incoming
+      .filter((c) => this.deletedCardIds.has(c.id))
+      .forEach((c) => realtimeSync.broadcast('DELETE_CARD', { id: c.id }));
+    // Receivers prepend each card, so send the oldest first to end up in the same order
+    localOnly.reverse().forEach((c) => realtimeSync.broadcast('ADD_CARD', c));
+  }
+
+  private rememberDeleted(ids: unknown): void {
+    if (!this.activeSessionId || !Array.isArray(ids)) return;
+    ids
+      .slice(-MAX_DELETED_IDS)
+      .filter((id): id is string => typeof id === 'string' && id.length > 0 && id.length <= MAX_ID_LEN)
+      .forEach((id) => this.deletedCardIds.add(id));
+    this.deletedCardIds = new Set([...this.deletedCardIds].slice(-MAX_DELETED_IDS));
+    localStorage.setItem(STORAGE_KEYS.DELETED_PREFIX + this.activeSessionId, JSON.stringify([...this.deletedCardIds]));
+  }
+
+  private loadDeletedCardIds(): void {
+    this.deletedCardIds = new Set();
+    const saved = localStorage.getItem(STORAGE_KEYS.DELETED_PREFIX + this.activeSessionId);
+    if (saved) {
+      try {
+        this.deletedCardIds = new Set(JSON.parse(saved) as string[]);
+      } catch (e) {}
+    }
   }
 
   private checkUrlHash(): void {
@@ -568,6 +616,7 @@ class RetroStore {
     this.hostedSessionIds = this.hostedSessionIds.filter((id) => id !== sessionId);
     this.saveHostedSessions();
     localStorage.removeItem(STORAGE_KEYS.CARDS_PREFIX + sessionId);
+    localStorage.removeItem(STORAGE_KEYS.DELETED_PREFIX + sessionId);
     this.saveSessions();
 
     if (this.activeSessionId === sessionId) {
@@ -584,6 +633,7 @@ class RetroStore {
       return;
     }
 
+    this.loadDeletedCardIds();
     const saved = localStorage.getItem(STORAGE_KEYS.CARDS_PREFIX + this.activeSessionId);
     if (saved) {
       try {
@@ -719,6 +769,7 @@ class RetroStore {
 
   public deleteCard(id: string): void {
     if (!this.isCurrentSessionHost()) return;
+    this.rememberDeleted([id]);
     this.cards = this.cards.filter((c) => c.id !== id);
     delete this.userVotes[id];
     this.saveUserVotes();
@@ -728,6 +779,7 @@ class RetroStore {
 
   public clearAll(): void {
     if (!this.isCurrentSessionHost()) return;
+    this.rememberDeleted(this.cards.map((c) => c.id));
     this.cards = [];
     this.userVotes = {};
     this.saveUserVotes();

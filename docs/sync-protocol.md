@@ -30,15 +30,27 @@ PeerJS uses the public broker at `0.peerjs.com` for signaling. Data channels are
 
 ```ts
 interface RealtimeMessage {
+  id?: string; // unique per message, used to drop duplicates
   type: RealtimeEventType;
   sessionId: string;
   senderId: string; // random per page load
+  targetId?: string; // set on SYNC_STATE replies
   timestamp: number;
   payload?: any;
 }
 ```
 
-Messages whose `senderId` matches the local client are ignored.
+Messages whose `senderId` matches the local client are ignored. So are messages with a `targetId` of another client, and messages whose `id` was already applied.
+
+## Relay and Merge
+
+Guests connect only to the hub. The hub forwards every event it receives over WebRTC to the other guests, except `REQUEST_SYNC` and `SYNC_STATE`, which stay between the two peers. Guests never forward, so no loop can form.
+
+On connect, only the joining guest sends `REQUEST_SYNC`. It merges the reply into its own board:
+
+- Cards both sides have take the hub's version.
+- Cards only the guest has are kept and sent on as `ADD_CARD`.
+- Deleted cards stay deleted. Each client remembers deleted card IDs and shares them as `deletedIds` in `SYNC_STATE`.
 
 ## Event Catalog
 

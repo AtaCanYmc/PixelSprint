@@ -6,6 +6,7 @@ import { CategoryConfig, RetroCard } from '../types/index.js';
 
 export const STORAGE_KEYS = {
   CARDS_PREFIX: 'pixelsprint_cards_session_',
+  DELETED_PREFIX: 'pixelsprint_deleted_cards_',
   SESSIONS: 'pixelsprint_sessions_v1',
   ACTIVE_SESSION: 'pixelsprint_active_session_v1',
   SOUND: 'pixelsprint_sound_v1'
