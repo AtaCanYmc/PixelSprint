@@ -40,8 +40,13 @@ class PWAInstaller {
   private listenForNetworkStatus(): void {
     const updateStatus = () => {
       const isOnline = navigator.onLine;
+      const peerCount = realtimeSync.getPeerCount();
       if (this.networkStatusBadge) {
-        if (isOnline) {
+        if (isOnline && peerCount > 0) {
+          this.networkStatusBadge.textContent = `🟢 P2P SYNC (${peerCount + 1} Cihaz)`;
+          this.networkStatusBadge.className = 'network-badge online';
+          this.networkStatusBadge.title = `${peerCount + 1} cihaz WebRTC P2P ile anlık senkronize.`;
+        } else if (isOnline) {
           this.networkStatusBadge.textContent = i18n.t('badgeOnline');
           this.networkStatusBadge.className = 'network-badge online';
           this.networkStatusBadge.title = 'Bağlantı aktif. Gerçek zamanlı senkronizasyon çalışıyor.';
@@ -55,6 +60,7 @@ class PWAInstaller {
     };
 
     i18n.subscribe(() => updateStatus());
+    realtimeSync.onConnectionChange(updateStatus);
 
     window.addEventListener('online', () => {
       updateStatus();
