@@ -41,7 +41,7 @@ Cards, sessions, votes and timer state live in `localStorage`. Browsers exchange
 ## Run a Retro
 
 1. [Open the app](https://atacanymc.com.tr/PixelSprint/) and create a session.
-2. Share the link or QR code, and keep this tab open. Others can join at any time.
+2. Share the link or QR code, so others can join at any time.
 3. Start the timer and write cards. They stay masked until the host reveals them.
 4. Reveal, vote and agree on action items.
 5. Export the board from the host browser.
@@ -56,8 +56,8 @@ The [facilitator guide](docs/facilitator-guide.md) covers each step and common p
 
 These apply to sessions that span more than one browser.
 
-- **The first device online connects the others.** If it closes or reloads the board, the others stop syncing until they reload the page.
-- **Simultaneous votes can be lost.** If two people vote on the same card at the same moment, one vote can overwrite the other.
+- **Sync can pause when a device leaves.** The first device online connects the others. If it closes, another one takes over within seconds. If it crashes or goes to sleep, that takes about 16 seconds.
+- **Votes can be lost.** This can happen when two people vote on the same card at the same moment, or when someone votes during such a pause.
 - **Access control is the link.** Anyone who has it can join, and host checks run client-side.
 
 Details are in [docs/sync-protocol.md](docs/sync-protocol.md#known-limitations) and [SECURITY.md](SECURITY.md).
@@ -164,7 +164,7 @@ Card events travel peer to peer over WebRTC. PeerJS uses its public broker at `0
 No. Host status is a list of session IDs stored in the creating browser. It prevents accidental edits, not a determined participant. See [SECURITY.md](SECURITY.md).
 
 **Why does a new device show an empty board?**
-It has not connected to the other devices. Check that the session ID matches and that the first device still has the board open, then reload. Some networks block WebRTC.
+It has not connected to the other devices. Check that the session ID matches and that another device has the board open. The app keeps retrying by itself. Some networks block WebRTC.
 
 **Can I use my own signaling or relay server?**
 The sync engine reads an optional WebSocket URL from the `pixelsprint_ws_server_url` key in `localStorage`. There is no bundled server.

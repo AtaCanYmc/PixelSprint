@@ -12,6 +12,11 @@ export type RealtimeCallback = (msg: RealtimeMessage, reply: RealtimeReply) => v
 
 const MAX_SEEN_MESSAGES = 1000;
 
+const RETRY_BASE_MS = 500;
+const RETRY_MAX_MS = 30000;
+/** The broker accepts an offer to a hub that just vanished without reporting an error. */
+const CONNECT_TIMEOUT_MS = 15000;
+
 class RealtimeSyncEngine {
   private channel: BroadcastChannel | null = null;
   private clientId: string;
@@ -23,7 +28,12 @@ class RealtimeSyncEngine {
   // WebRTC (PeerJS) P2P Mesh Network
   private peer: Peer | null = null;
   private peerConnections: Map<string, DataConnection> = new Map();
-  private isP2PConnected: boolean = false;
+  private connectionListeners: (() => void)[] = [];
+
+  // Pending retry, or the deadline of the attempt in progress
+  private retryTimer: ReturnType<typeof setTimeout> | undefined;
+  private retryCount: number = 0;
+  private guestCount: number = 0;
 
   // The same event can arrive over several transports, or directly and through the hub
   private messageCount: number = 0;
@@ -67,25 +77,37 @@ class RealtimeSyncEngine {
 
   /**
    * Star topology: the first device online claims the hub ID, everyone else dials it.
-   * Each device holds one Peer, so a guest has exactly one connection.
+   * Each device holds one Peer, so a guest has exactly one connection. When the hub is lost,
+   * every guest starts over here: one wins the hub ID and the others dial it.
    */
   private initP2PMesh(sessionId: string): void {
     const sanitizedSessionId = sessionId.replace(/[^a-zA-Z0-9]/g, '');
     const hubPeerId = `pxs-host-${sanitizedSessionId}`;
 
+    this.releasePeer();
+    this.startConnectDeadline();
+
     try {
       const hub = new Peer(hubPeerId, { debug: 0 });
       this.peer = hub;
 
-      hub.on('connection', (conn) => this.setupPeerConnection(conn, false));
+      hub.on('open', () => {
+        if (this.peer === hub) this.markConnected();
+      });
+      hub.on('connection', (conn) => this.setupPeerConnection(conn, hub, false));
       hub.on('error', (err) => {
         if (this.peer !== hub) return;
         if (err.type === 'unavailable-id') {
-          hub.destroy();
-          this.joinHub(`pxs-${sanitizedSessionId}-${this.clientId}`, hubPeerId);
+          this.releasePeer();
+          // A new ID per attempt: the broker can hold the previous one for a while after a drop
+          this.joinHub(`pxs-${sanitizedSessionId}-${this.clientId}-${++this.guestCount}`, hubPeerId);
         } else {
           console.warn('[RealtimeSync P2P] Peer error:', err.type);
         }
+      });
+      // Follows every fatal error. Without the broker the hub cannot accept new guests.
+      hub.on('disconnected', () => {
+        if (this.peer === hub) this.scheduleRetry();
       });
     } catch (e) {
       console.warn('[RealtimeSync P2P] PeerJS init failed:', e);
@@ -93,27 +115,80 @@ class RealtimeSyncEngine {
   }
 
   private joinHub(peerId: string, hubPeerId: string): void {
+    this.startConnectDeadline();
     const guest = new Peer(peerId, { debug: 0 });
     this.peer = guest;
 
     guest.on('open', () => {
       if (this.peer !== guest) return;
-      this.setupPeerConnection(guest.connect(hubPeerId, { reliable: true }), true);
+      this.setupPeerConnection(guest.connect(hubPeerId, { reliable: true }), guest, true);
     });
     guest.on('error', (err) => {
       console.warn('[RealtimeSync P2P] Peer error:', err.type);
+      if (this.peer === guest && err.type === 'peer-unavailable') this.scheduleRetry();
+    });
+    guest.on('disconnected', () => {
+      // An open connection to the hub works without the broker
+      if (this.peer === guest && this.peerConnections.size === 0) this.scheduleRetry();
     });
   }
 
-  private setupPeerConnection(conn: DataConnection, isDialer: boolean): void {
+  private startConnectDeadline(): void {
+    clearTimeout(this.retryTimer);
+    this.retryTimer = setTimeout(this.scheduleRetry, CONNECT_TIMEOUT_MS);
+  }
+
+  private markConnected(): void {
+    clearTimeout(this.retryTimer);
+    this.retryCount = 0;
+  }
+
+  /** Jitter spreads the guests out. While offline, wait for the network instead of a timer. */
+  private scheduleRetry = (): void => {
+    clearTimeout(this.retryTimer);
+    if (!navigator.onLine) {
+      window.addEventListener('online', this.scheduleRetry, { once: true });
+      return;
+    }
+    const ceiling = Math.min(RETRY_MAX_MS, RETRY_BASE_MS * 2 ** this.retryCount++);
+    this.retryTimer = setTimeout(this.retry, ceiling * (0.5 + Math.random() / 2));
+  };
+
+  private retry = (): void => {
+    if (!this.currentSessionId) return;
+    if (this.peer?.disconnected && !this.peer.destroyed && this.peerConnections.size > 0) {
+      // A hub that only lost the broker reclaims its ID and keeps its guests. If another device
+      // took the ID meanwhile, `unavailable-id` turns this one into a guest.
+      this.startConnectDeadline();
+      this.peer.reconnect();
+    } else {
+      this.initP2PMesh(this.currentSessionId);
+    }
+  };
+
+  /** Clears `this.peer` first, so the events that destroying it emits do not start a retry. */
+  private releasePeer(): void {
+    const peer = this.peer;
+    this.peer = null;
+    peer?.destroy();
+  }
+
+  private setupPeerConnection(conn: DataConnection, owner: Peer, isDialer: boolean): void {
     conn.on('open', () => {
       console.log('[RealtimeSync P2P] Connected to P2P peer:', conn.peer);
       this.peerConnections.set(conn.peer, conn);
-      this.isP2PConnected = true;
-      this.updateP2PStatusBadge();
+      this.notifyConnectionChange();
+
+      // A crashed or sleeping peer never says goodbye, and PeerJS watches only the ICE state, which
+      // can stay `disconnected` forever
+      const rtc = conn.peerConnection;
+      rtc.addEventListener('connectionstatechange', () => {
+        if (rtc.connectionState === 'failed') conn.close();
+      });
 
       // Only the joiner asks. If both sides did, the crossing replies would swap their states.
       if (isDialer) {
+        this.markConnected();
         conn.send(this.createMessage('REQUEST_SYNC'));
       }
     });
@@ -128,8 +203,8 @@ class RealtimeSyncEngine {
 
     conn.on('close', () => {
       this.peerConnections.delete(conn.peer);
-      this.isP2PConnected = this.peerConnections.size > 0;
-      this.updateP2PStatusBadge();
+      this.notifyConnectionChange();
+      if (isDialer && this.peer === owner) this.scheduleRetry();
     });
   }
 
@@ -154,14 +229,16 @@ class RealtimeSyncEngine {
     });
   }
 
-  private updateP2PStatusBadge(): void {
-    const badge = document.getElementById('network-status-badge');
-    if (!badge) return;
-    if (this.peerConnections.size > 0) {
-      badge.textContent = `🟢 P2P SYNC (${this.peerConnections.size + 1} Cihaz)`;
-      badge.className = 'network-badge online';
-      badge.title = `${this.peerConnections.size + 1} cihaz WebRTC P2P ile anlık senkronize.`;
-    }
+  public getPeerCount(): number {
+    return this.peerConnections.size;
+  }
+
+  public onConnectionChange(callback: () => void): void {
+    this.connectionListeners.push(callback);
+  }
+
+  private notifyConnectionChange(): void {
+    this.connectionListeners.forEach((cb) => cb());
   }
 
   public setCustomWebSocketServer(url: string | null): void {
@@ -276,13 +353,10 @@ class RealtimeSyncEngine {
       this.ws.close();
       this.ws = null;
     }
-    this.peerConnections.forEach((conn) => conn.close());
-    this.peerConnections.clear();
-    if (this.peer) {
-      this.peer.destroy();
-      this.peer = null;
-    }
-    this.isP2PConnected = false;
+    clearTimeout(this.retryTimer);
+    window.removeEventListener('online', this.scheduleRetry);
+    this.retryCount = 0;
+    this.releasePeer();
     this.currentSessionId = null;
   }
 
