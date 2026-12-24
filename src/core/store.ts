@@ -11,10 +11,10 @@ import {
   RealtimeMessage,
   RetroTimerState
 } from '../types';
-import { STORAGE_KEYS, INITIAL_DEMO_CARDS } from '../utils/constants';
-import { generateAnonymousCodename, getCurrentTimeString } from '../utils/helpers';
+import { STORAGE_KEYS, INITIAL_DEMO_CARDS, DEMO_ID_PREFIX, SHARED_DEMO_ID } from '../utils/constants';
+import { generateAnonymousCodename, generateSessionId, getCurrentTimeString } from '../utils/helpers';
 import { audioSynth } from './audio';
-import { realtimeSync } from './sync';
+import { realtimeSync, RealtimeReply } from './sync';
 
 import { i18n } from '../i18n';
 
@@ -25,6 +25,7 @@ const MAX_CARDS_PER_SESSION = 500;
 const MAX_CARD_TEXT_LEN = 2000;
 const MAX_AUTHOR_LEN = 64;
 const MAX_ID_LEN = 80;
+const MAX_DELETED_IDS = 1000;
 
 function sanitizeIncomingCard(raw: unknown): RetroCard | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -78,6 +79,7 @@ class RetroStore {
   private sessions: RetroSession[] = [];
   private activeSessionId: string | null = null;
   private cards: RetroCard[] = [];
+  private deletedCardIds: Set<string> = new Set();
   private userVotes: Record<string, UserVoteState> = {};
   private cardsRevealedMap: Record<string, boolean> = {};
   private timerMap: Record<string, RetroTimerState> = {};
@@ -87,6 +89,7 @@ class RetroStore {
   private listeners: StateChangeListener[] = [];
 
   public init(): void {
+    this.migrateSharedDemo();
     this.loadHostedSessions();
     this.loadCardsRevealed();
     this.loadTimerState();
@@ -99,6 +102,44 @@ class RetroStore {
     window.addEventListener('hashchange', () => {
       this.checkUrlHash();
     });
+  }
+
+  /** Move data saved under the shared demo ID to an ID of this visitor's own. */
+  private migrateSharedDemo(): void {
+    const read = <T>(key: string, fallback: T): T => {
+      try {
+        return (JSON.parse(localStorage.getItem(key) || 'null') as T) ?? fallback;
+      } catch (e) {
+        return fallback;
+      }
+    };
+
+    const sessions = read<RetroSession[]>(STORAGE_KEYS.SESSIONS, []);
+    const demo = sessions.find((s) => s.id === SHARED_DEMO_ID);
+    if (!demo) return;
+    demo.id = generateSessionId(DEMO_ID_PREFIX);
+
+    const prefixes = [STORAGE_KEYS.CARDS_PREFIX, STORAGE_KEYS.DELETED_PREFIX];
+    prefixes.forEach((prefix) => {
+      const saved = localStorage.getItem(prefix + SHARED_DEMO_ID);
+      if (saved !== null) localStorage.setItem(prefix + demo.id, saved);
+    });
+
+    ['pixelsprint_cards_revealed', 'pixelsprint_timer_state'].forEach((key) => {
+      const map = read<Record<string, unknown>>(key, {});
+      if (SHARED_DEMO_ID in map) {
+        map[demo.id] = map[SHARED_DEMO_ID];
+        localStorage.setItem(key, JSON.stringify(map));
+      }
+    });
+
+    // Nobody else knows the new ID, so this visitor is its host even if they had joined as a guest
+    const hosted = read<string[]>('pixelsprint_hosted_sessions', []).filter((id) => id !== SHARED_DEMO_ID);
+    localStorage.setItem('pixelsprint_hosted_sessions', JSON.stringify([...hosted, demo.id]));
+
+    // The old copies go last, so an interrupted migration can run again
+    localStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
+    prefixes.forEach((prefix) => localStorage.removeItem(prefix + SHARED_DEMO_ID));
   }
 
   private loadTimerState(): void {
@@ -297,9 +338,6 @@ class RetroStore {
       } catch (e) {
         this.hostedSessionIds = [];
       }
-    } else {
-      this.hostedSessionIds = ['retro-demo-sprint-1'];
-      this.saveHostedSessions();
     }
   }
 
@@ -339,12 +377,13 @@ class RetroStore {
   }
 
   private setupRealtimeListeners(): void {
-    realtimeSync.onMessage((msg: RealtimeMessage) => {
+    realtimeSync.onMessage((msg: RealtimeMessage, reply: RealtimeReply) => {
       switch (msg.type) {
         case 'ADD_CARD': {
           const validCard = sanitizeIncomingCard(msg.payload);
           if (
             validCard &&
+            !this.deletedCardIds.has(validCard.id) &&
             this.cards.length < MAX_CARDS_PER_SESSION &&
             !this.cards.some((c) => c.id === validCard.id)
           ) {
@@ -384,17 +423,21 @@ class RetroStore {
           }
           break;
 
-        case 'DELETE_CARD':
-          if (typeof msg.payload?.id === 'string') {
-            this.cards = this.cards.filter((c) => c.id !== msg.payload.id);
-            delete this.userVotes[msg.payload.id];
+        case 'DELETE_CARD': {
+          this.rememberDeleted(msg.payload?.ids ?? [msg.payload?.id]);
+          const removed = this.cards.filter((c) => this.deletedCardIds.has(c.id));
+          if (removed.length > 0) {
+            this.cards = this.cards.filter((c) => !this.deletedCardIds.has(c.id));
+            removed.forEach((c) => delete this.userVotes[c.id]);
             this.saveUserVotes();
             this.saveCardsForActiveSession();
             audioSynth.playDelete();
           }
           break;
+        }
 
         case 'CLEAR_CARDS':
+          this.rememberDeleted(this.cards.map((c) => c.id));
           this.cards = [];
           this.userVotes = {};
           this.saveUserVotes();
@@ -425,8 +468,9 @@ class RetroStore {
           break;
 
         case 'REQUEST_SYNC':
-          realtimeSync.broadcast('SYNC_STATE', {
+          reply('SYNC_STATE', {
             cards: this.cards,
+            deletedIds: [...this.deletedCardIds],
             revealed: this.isCardsRevealed(),
             timerState: this.getTimerState()
           });
@@ -440,10 +484,14 @@ class RetroStore {
                 ? msg.payload.cards
                 : null;
             if (rawList) {
-              this.cards = rawList
-                .slice(0, MAX_CARDS_PER_SESSION)
-                .map((item: unknown) => sanitizeIncomingCard(item))
-                .filter((c: RetroCard | null): c is RetroCard => c !== null);
+              this.rememberDeleted(msg.payload.deletedIds);
+              this.mergeCards(
+                rawList
+                  .slice(0, MAX_CARDS_PER_SESSION)
+                  .map((item: unknown) => sanitizeIncomingCard(item))
+                  .filter((c: RetroCard | null): c is RetroCard => c !== null),
+                Array.isArray(msg.payload.deletedIds) ? msg.payload.deletedIds : []
+              );
 
               if (!Array.isArray(msg.payload)) {
                 if (msg.payload.revealed !== undefined && this.activeSessionId) {
@@ -466,6 +514,47 @@ class RetroStore {
           break;
       }
     });
+  }
+
+  /**
+   * Merge a peer's board into ours. The peer wins for cards both sides have. Cards and deletions
+   * the peer has not seen are kept and sent on, so a connect never loses or revives a card.
+   */
+  private mergeCards(incoming: RetroCard[], peerDeletedIds: unknown[]): void {
+    const incomingIds = new Set(incoming.map((c) => c.id));
+    const kept = incoming.filter((c) => !this.deletedCardIds.has(c.id));
+    const localOnly = this.cards
+      .filter((c) => !incomingIds.has(c.id) && !this.deletedCardIds.has(c.id))
+      .slice(0, MAX_CARDS_PER_SESSION - kept.length);
+    this.cards = [...localOnly, ...kept];
+
+    const knownToPeer = new Set(peerDeletedIds);
+    const unseenDeletions = [...this.deletedCardIds].filter((id) => !knownToPeer.has(id));
+    if (unseenDeletions.length > 0) {
+      realtimeSync.broadcast('DELETE_CARD', { ids: unseenDeletions });
+    }
+    // Receivers prepend each card, so send the oldest first to end up in the same order
+    localOnly.reverse().forEach((c) => realtimeSync.broadcast('ADD_CARD', c));
+  }
+
+  private rememberDeleted(ids: unknown): void {
+    if (!this.activeSessionId || !Array.isArray(ids)) return;
+    ids
+      .slice(-MAX_DELETED_IDS)
+      .filter((id): id is string => typeof id === 'string' && id.length > 0 && id.length <= MAX_ID_LEN)
+      .forEach((id) => this.deletedCardIds.add(id));
+    this.deletedCardIds = new Set([...this.deletedCardIds].slice(-MAX_DELETED_IDS));
+    localStorage.setItem(STORAGE_KEYS.DELETED_PREFIX + this.activeSessionId, JSON.stringify([...this.deletedCardIds]));
+  }
+
+  private loadDeletedCardIds(): void {
+    this.deletedCardIds = new Set();
+    const saved = localStorage.getItem(STORAGE_KEYS.DELETED_PREFIX + this.activeSessionId);
+    if (saved) {
+      try {
+        this.deletedCardIds = new Set(JSON.parse(saved) as string[]);
+      } catch (e) {}
+    }
   }
 
   private checkUrlHash(): void {
@@ -491,7 +580,7 @@ class RetroStore {
       }
     } else {
       const demoSession: RetroSession = {
-        id: 'retro-demo-sprint-1',
+        id: generateSessionId(DEMO_ID_PREFIX),
         title: 'Demo Sprint Retrospective',
         createdAt: new Date().toLocaleDateString(),
         updatedAt: getCurrentTimeString(),
@@ -499,7 +588,11 @@ class RetroStore {
       };
       this.sessions = [demoSession];
       localStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify(this.sessions));
-      localStorage.setItem(STORAGE_KEYS.CARDS_PREFIX + demoSession.id, JSON.stringify(INITIAL_DEMO_CARDS));
+      this.hostedSessionIds.unshift(demoSession.id);
+      this.saveHostedSessions();
+      // Votes are stored per card ID, so another visitor's demo must not reuse these card IDs
+      const demoCards = INITIAL_DEMO_CARDS.map((c) => ({ ...c, id: `${c.id}-${demoSession.id}` }));
+      localStorage.setItem(STORAGE_KEYS.CARDS_PREFIX + demoSession.id, JSON.stringify(demoCards));
     }
   }
 
@@ -509,7 +602,7 @@ class RetroStore {
 
   public createSession(title: string): RetroSession {
     const cleanTitle = title.trim() || 'Sprint Retrospective';
-    const id = 'retro-' + Date.now().toString(36) + '-' + Math.random().toString(36).substr(2, 4);
+    const id = generateSessionId();
     const newSession: RetroSession = {
       id,
       title: cleanTitle,
@@ -530,11 +623,20 @@ class RetroStore {
   }
 
   public setActiveSession(rawSessionId: string): void {
-    const sessionId = rawSessionId
+    let sessionId = rawSessionId
       .trim()
       .replace(/[^a-zA-Z0-9_-]/g, '')
       .slice(0, MAX_ID_LEN);
     if (!sessionId) return;
+    if (sessionId === SHARED_DEMO_ID) {
+      // Old links and typed IDs lead to this visitor's own demo, or to the dashboard once it is deleted
+      const ownDemo = this.sessions.find((s) => s.id.startsWith(`${DEMO_ID_PREFIX}-`) && this.isHost(s.id));
+      if (!ownDemo) {
+        this.exitSession();
+        return;
+      }
+      sessionId = ownDemo.id;
+    }
     let session = this.sessions.find((s) => s.id === sessionId);
     if (!session) {
       session = {
@@ -568,6 +670,7 @@ class RetroStore {
     this.hostedSessionIds = this.hostedSessionIds.filter((id) => id !== sessionId);
     this.saveHostedSessions();
     localStorage.removeItem(STORAGE_KEYS.CARDS_PREFIX + sessionId);
+    localStorage.removeItem(STORAGE_KEYS.DELETED_PREFIX + sessionId);
     this.saveSessions();
 
     if (this.activeSessionId === sessionId) {
@@ -584,6 +687,7 @@ class RetroStore {
       return;
     }
 
+    this.loadDeletedCardIds();
     const saved = localStorage.getItem(STORAGE_KEYS.CARDS_PREFIX + this.activeSessionId);
     if (saved) {
       try {
@@ -719,6 +823,7 @@ class RetroStore {
 
   public deleteCard(id: string): void {
     if (!this.isCurrentSessionHost()) return;
+    this.rememberDeleted([id]);
     this.cards = this.cards.filter((c) => c.id !== id);
     delete this.userVotes[id];
     this.saveUserVotes();
@@ -728,6 +833,7 @@ class RetroStore {
 
   public clearAll(): void {
     if (!this.isCurrentSessionHost()) return;
+    this.rememberDeleted(this.cards.map((c) => c.id));
     this.cards = [];
     this.userVotes = {};
     this.saveUserVotes();

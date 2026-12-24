@@ -196,7 +196,7 @@ export const locales: Record<Language, Translations> = {
     sprintTitlePlaceholder: 'Sprint Başlığı (örn. Sprint 45 Retrospektif)',
     createAndJoinSessionBtn: '[🚀 Retro Oluştur & Katıl]',
     joinByIdTitle: 'Oturum Kimliği (Session ID) ile Katıl',
-    joinByIdPlaceholder: 'Session ID yapıştır (örn. retro-demo-sprint-1)...',
+    joinByIdPlaceholder: 'Session ID yapıştır (örn. retro-xxxxxxxx-xxxx)...',
     goToSessionBtn: '[▶ Oturuma Git]',
     mySessionsTitle: 'Mevcut Retro Oturumlarınız',
 
@@ -364,7 +364,7 @@ export const locales: Record<Language, Translations> = {
     sprintTitlePlaceholder: 'Sprint Title (e.g. Sprint 45 Retrospective)',
     createAndJoinSessionBtn: '[🚀 Create & Join Retro]',
     joinByIdTitle: 'Join by Session ID',
-    joinByIdPlaceholder: 'Paste Session ID (e.g. retro-demo-sprint-1)...',
+    joinByIdPlaceholder: 'Paste Session ID (e.g. retro-xxxxxxxx-xxxx)...',
     goToSessionBtn: '[▶ Go to Session]',
     mySessionsTitle: 'Your Saved Retro Sessions',
 

@@ -4,7 +4,7 @@
 
 ## Sessions
 
-A session is identified by a slug such as `retro-demo-sprint-1`. The active session is stored in the URL hash `#session=<id>`, so the link can be bookmarked or shared. The dashboard lists sessions saved in the current browser.
+A session is identified by a slug of the form `retro-xxxxxxxx-xxxx`. Each browser gets its own demo session, `retro-demo-xxxxxxxx-xxxx`, on the first visit. The active session is stored in the URL hash `#session=<id>`, so the link can be bookmarked or shared. The dashboard lists sessions saved in the current browser.
 
 ## Session Host
 

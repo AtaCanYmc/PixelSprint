@@ -20,6 +20,10 @@ export function generateAnonymousCodename(): string {
   return `${RETRO_CODENAMES[idx]}#${randNum}`;
 }
 
+export function generateSessionId(prefix: string = 'retro'): string {
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 6)}`;
+}
+
 export function getCurrentTimeString(): string {
   const now = new Date();
   return now.toTimeString().split(' ')[0];
