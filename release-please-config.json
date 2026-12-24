@@ -7,7 +7,6 @@
       "package-name": "pixelsprint",
       "changelog-path": "CHANGELOG.md",
       "extra-files": [
-        { "type": "generic", "path": "README.md" },
         { "type": "generic", "path": "SECURITY.md" },
         { "type": "generic", "path": ".github/ISSUE_TEMPLATE/bug_report.yml" },
         { "type": "generic", "path": "index.html" }
