@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1](https://github.com/AtaCanYmc/PixelSprint/compare/v1.4.0...v1.4.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **sync:** hand over at once when the first device closes its tab ([#79](https://github.com/AtaCanYmc/PixelSprint/issues/79)) ([513f0aa](https://github.com/AtaCanYmc/PixelSprint/commit/513f0aa0d828aab1d426b2589309225fb1f9bde6))
+
 ## [1.4.0](https://github.com/AtaCanYmc/PixelSprint/compare/v1.3.0...v1.4.0) (2026-12-24)
 
 
