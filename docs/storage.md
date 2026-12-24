@@ -17,6 +17,8 @@ All persistent state is in `window.localStorage` of the browser profile. Nothing
 | `pixelsprint_sound_v1`           | Sound on or off.                                        |
 | `pixelsprint_theme`              | `light` or `dark`.                                      |
 | `pixelsprint_show_button_labels` | `true` or `false`.                                      |
+| `pixelsprint_language`           | `tr`, `en` or `fr`. Set when the user picks a language. |
+| `pixelsprint_pwa_guide_seen`     | `true` after the mobile install guide was shown.        |
 | `pixelsprint_ws_server_url`      | Optional WebSocket relay URL. Not set by the UI.        |
 
 ## Timer State

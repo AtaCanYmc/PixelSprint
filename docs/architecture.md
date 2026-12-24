@@ -2,7 +2,7 @@
 
 # Architecture
 
-PixelSprint is a single-page TypeScript app built with Vite. It has no framework and no backend. Components manipulate DOM nodes declared in `index.html` and re-render when the store notifies them.
+PixelSprint is a single-page TypeScript app built with Vite. A second static page, `about.html`, introduces the project and shares the app's CSS tokens. It has no framework and no backend. Components manipulate DOM nodes declared in `index.html` and re-render when the store notifies them.
 
 ## Bootstrap
 

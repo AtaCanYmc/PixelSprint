@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Same preference the app stores, with the system theme as fallback.
+      (() => {
+        let theme = null;
+        try {
+          theme = localStorage.getItem('pixelsprint_theme');
+        } catch {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.querySelector('meta[name="color-scheme"]').content = theme;
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+    <title>About PixelSprint: anonymous sprint retrospectives in the browser</title>
+    <meta
+      name="description"
+      content="Anonymous sprint retrospective board with a Windows 95 look. No account and no application server. Cards sync between browsers over WebRTC."
+    />
+    <link rel="canonical" href="https://atacanymc.com.tr/PixelSprint/about.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PixelSprint" />
+    <meta property="og:title" content="PixelSprint: anonymous sprint retrospectives" />
+    <meta
+      property="og:description"
+      content="No account and no application server. Open a board, share the link, run the retro."
+    />
+    <meta property="og:url" content="https://atacanymc.com.tr/PixelSprint/about.html" />
+    <meta property="og:image" content="https://atacanymc.com.tr/PixelSprint/social-preview.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="PixelSprint board with three columns of retrospective cards" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#000080" />
+    <link rel="stylesheet" href="/src/css/about.css" />
+  </head>
+  <body>
+    <a class="skip-link win-btn" href="#content">Skip to content</a>
+
+    <header class="site-bar">
+      <a class="site-name" href="./about.html">PixelSprint</a>
+      <nav aria-label="Main">
+        <a href="#run">Run a retro</a>
+        <a href="#data">Your data</a>
+        <a href="#limits">Limits</a>
+        <a href="https://github.com/AtaCanYmc/PixelSprint/tree/main/docs">Docs</a>
+      </nav>
+    </header>
+
+    <main id="content">
+      <section class="win-window intro" aria-labelledby="intro-title">
+        <div class="win-titlebar"><div class="win-titlebar-title">PixelSprint</div></div>
+        <div class="intro-body">
+          <div>
+            <h1 id="intro-title">Sprint retros without the sign-up</h1>
+            <p class="lead">
+              Open a board, share the link, and collect cards that carry a random codename instead of a name. It runs in
+              the browser and looks like 1995.
+            </p>
+          </div>
+          <div class="actions">
+            <a class="win-btn btn-primary" href="./">Open PixelSprint</a>
+            <a class="win-btn" href="https://github.com/AtaCanYmc/PixelSprint">View source on GitHub</a>
+          </div>
+        </div>
+        <img
+          class="shot"
+          src="/.github/screenshots/board-light.webp"
+          width="1920"
+          height="930"
+          fetchpriority="high"
+          alt="Retro board for Sprint 45 with green, red and yellow columns holding two cards each, vote counts and a paused timer."
+        />
+      </section>
+
+      <section id="run" class="win-window" aria-labelledby="run-title">
+        <div class="win-titlebar">
+          <div class="win-titlebar-title"><h2 id="run-title">Run a retro</h2></div>
+        </div>
+        <ol class="steps">
+          <li>
+            <h3>Create the session</h3>
+            <p>Name the sprint. The browser that creates a session is its host.</p>
+          </li>
+          <li>
+            <h3>Share the link</h3>
+            <p>Send the link or the QR code. People who join late get the cards that are already on the board.</p>
+          </li>
+          <li>
+            <h3>Write in silence</h3>
+            <p>
+              Cards start masked. Set a timer for 3, 5, 10 or 15 minutes. When it runs out, only the host can add cards.
+            </p>
+          </li>
+          <li>
+            <h3>Reveal and vote</h3>
+            <p>The host reveals the cards. Each browser gets one vote per card, up or down.</p>
+          </li>
+          <li>
+            <h3>Take the result with you</h3>
+            <p>
+              Export to text, CSV, Excel, Word or PDF, or build a prompt to paste into the AI assistant you already use.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="win-window split" aria-labelledby="export-title">
+        <div class="win-titlebar">
+          <div class="win-titlebar-title"><h2 id="export-title">Dark theme, offline, three languages</h2></div>
+        </div>
+        <div class="split-body">
+          <img
+            class="shot"
+            src="/.github/screenshots/board-dark.webp"
+            width="1920"
+            height="930"
+            loading="lazy"
+            alt="The same retro board in the dark theme."
+          />
+          <ul class="facts">
+            <li>Install it as an app from a browser that supports PWAs.</li>
+            <li>The app loads without a connection after the first visit. Live sync needs a network.</li>
+            <li>Switch between Turkish, English and French from the Start menu.</li>
+            <li>The source is on GitHub under the Apache 2.0 license.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="data" class="win-window" aria-labelledby="data-title">
+        <div class="win-titlebar">
+          <div class="win-titlebar-title"><h2 id="data-title">Where your data goes</h2></div>
+        </div>
+        <div class="section-body">
+          <dl class="data-list">
+            <div>
+              <dt>Cards, votes, timer</dt>
+              <dd>Saved in <code>localStorage</code> in each participant's browser.</dd>
+            </div>
+            <div>
+              <dt>Live updates</dt>
+              <dd>Sent between browsers over encrypted WebRTC data channels.</dd>
+            </div>
+            <div>
+              <dt>Connection setup</dt>
+              <dd>
+                The public PeerJS broker sees peer IDs derived from the session ID. It does not receive card text.
+              </dd>
+            </div>
+            <div>
+              <dt>Your name</dt>
+              <dd>Never asked for. WebRTC does expose IP addresses to the other participants.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="limits" class="win-window" aria-labelledby="limits-title">
+        <div class="win-titlebar">
+          <div class="win-titlebar-title"><h2 id="limits-title">Know the limits</h2></div>
+        </div>
+        <div class="section-body">
+          <ul class="facts">
+            <li>
+              <strong>Sync can pause when a device leaves.</strong> The first device online connects the others. If it
+              closes, another one takes over within seconds. If it crashes or goes to sleep, that takes about 16
+              seconds.
+            </li>
+            <li>
+              <strong>Votes can be lost.</strong> This can happen when two people vote on the same card at the same
+              moment, or when someone votes during such a pause.
+            </li>
+            <li>
+              <strong>The link is the only lock.</strong> Anyone who has it can join, and the host role is checked in
+              the browser, not by a server.
+            </li>
+          </ul>
+          <p>
+            Details are in the
+            <a href="https://github.com/AtaCanYmc/PixelSprint/blob/main/docs/facilitator-guide.md">facilitator guide</a>
+            and the
+            <a href="https://github.com/AtaCanYmc/PixelSprint/blob/main/SECURITY.md">security policy</a>.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <a href="./">Open PixelSprint</a>
+      <a href="https://github.com/AtaCanYmc/PixelSprint/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/AtaCanYmc/PixelSprint/issues">Issues</a>
+      <a href="https://github.com/AtaCanYmc/PixelSprint/blob/main/LICENSE">Apache 2.0</a>
+    </footer>
+  </body>
+</html>

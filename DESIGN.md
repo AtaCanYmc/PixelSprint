@@ -15,6 +15,7 @@ editorial (Utilitarian Win95 & Terminal Retro Workbench)
 ## Macrostructure family
 
 - App pages: Workbench (Win95 desktop shell, launcher window, 3-column board window, native top-layer `<dialog>` modals, bottom taskbar)
+- Project page (`about.html`): the same window chrome on a scrolling document. Body text is 16px, styles live in `src/css/about.css`
 
 ## Theme (OKLCH Token System)
 

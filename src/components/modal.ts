@@ -226,6 +226,7 @@ export class ModalComponent {
     const txtAboutDesc2 = document.getElementById('txt-about-desc2');
     const txtAboutDesc3 = document.getElementById('txt-about-desc3');
     const txtAboutDesc4 = document.getElementById('txt-about-desc4');
+    const linkAboutPage = document.getElementById('link-about-page');
 
     if (txtAboutTitle) txtAboutTitle.textContent = i18n.t('modalAboutTitle');
     if (txtAboutSubhead) txtAboutSubhead.textContent = i18n.t('aboutSubhead');
@@ -233,6 +234,7 @@ export class ModalComponent {
     if (txtAboutDesc2) txtAboutDesc2.textContent = `• ${i18n.t('aboutDesc2')}`;
     if (txtAboutDesc3) txtAboutDesc3.textContent = `• ${i18n.t('aboutDesc3')}`;
     if (txtAboutDesc4) txtAboutDesc4.textContent = `• ${i18n.t('aboutDesc4')}`;
+    if (linkAboutPage) linkAboutPage.textContent = i18n.t('aboutPageLink');
 
     // PWA Guide Modal i18n
     const txtModalPwaTitle = document.getElementById('txt-modal-pwa-title');

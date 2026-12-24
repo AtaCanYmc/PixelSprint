@@ -19,11 +19,13 @@ flowchart TD
     A["Client opens session"] --> B["Open BroadcastChannel"]
     A --> D{"Claim pxs-host-id"}
     D -->|"success"| E["Act as hub, accept connections"]
-    D -->|"unavailable-id"| F["Connect to existing hub"]
+    D -->|"unavailable-id"| F["Register own peer, connect to hub"]
     F -->|"hub lost or unreachable"| H["Wait with jittered backoff"]
     H --> D
     A --> G["Broadcast REQUEST_SYNC"]
 ```
+
+The hub is the first device online, which is not always the session host. If it leaves, another device takes over. See [Hub Loss](#hub-loss).
 
 PeerJS uses the public broker at `0.peerjs.com` for signaling. Data channels are direct when NAT allows it.
 
@@ -58,8 +60,8 @@ On connect, only the joining guest sends `REQUEST_SYNC`. It merges the reply int
 | Type                  | Sender            | Payload                                      |
 | :-------------------- | :---------------- | :------------------------------------------- |
 | `ADD_CARD`            | Any participant   | New card.                                    |
-| `UPVOTE_CARD`         | Any participant   | Card ID.                                     |
-| `DOWNVOTE_CARD`       | Any participant   | Card ID.                                     |
+| `UPVOTE_CARD`         | Any participant   | Card ID and both vote totals.                |
+| `DOWNVOTE_CARD`       | Any participant   | Card ID and both vote totals.                |
 | `MOVE_CARD`           | Host              | Card ID and target category.                 |
 | `DELETE_CARD`         | Host              | Card ID.                                     |
 | `CLEAR_CARDS`         | Host              | None.                                        |
@@ -68,9 +70,21 @@ On connect, only the joining guest sends `REQUEST_SYNC`. It merges the reply int
 | `REQUEST_SYNC`        | Joining client    | None.                                        |
 | `SYNC_STATE`          | Any online client | Full card list, reveal flag and timer state. |
 
+## Incoming Limits
+
+`src/core/store.ts` validates card and timer payloads before applying them.
+
+| Field           | Limit                                                   |
+| :-------------- | :------------------------------------------------------ |
+| Cards           | 500 per session. Further `ADD_CARD` events are ignored. |
+| Card text       | Cut at 2000 characters.                                 |
+| Card ID         | Card is rejected above 80 characters.                   |
+| Vote totals     | Clamped to 0 through 10000.                             |
+| Timer durations | Clamped to 24 hours.                                    |
+
 ## Late Joiners
 
-A device that opens a session sends `REQUEST_SYNC`. Any connected peer replies with `SYNC_STATE`. If no peer is online, the joiner starts with whatever its own `localStorage` holds for that session.
+A device that opens a session sends `REQUEST_SYNC`. A connected peer replies with `SYNC_STATE`, which is merged as described in [Relay and Merge](#relay-and-merge). If no peer is online, the joiner starts with whatever its own `localStorage` holds for that session.
 
 ## Hub Loss
 
@@ -83,4 +97,10 @@ When the hub closes, reloads or drops off the network, each guest tries to claim
 - Leaving or switching the session cancels pending attempts.
 - A hub that loses only the broker keeps its guests and reclaims its ID. If another device took the ID meanwhile, the old hub becomes a guest and its guests follow.
 
-Shared cards take the new hub's version, so a vote or move made on another device during the gap can be lost.
+## Known Limitations
+
+| Limitation                                   | What happens                                                                                                   |
+| :------------------------------------------- | :------------------------------------------------------------------------------------------------------------- |
+| The hub's version wins on reconnect.         | A vote or move made on another device while the hub is away can be lost. Cards and deletions are kept.         |
+| Votes are absolute totals.                   | Vote events carry the card's new totals, so two votes on one card at the same moment can overwrite each other. |
+| The public broker limits connections per IP. | While `0.peerjs.com` answers HTTP 429, devices behind that IP cannot join or reconnect.                        |

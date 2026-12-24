@@ -1,0 +1,218 @@
+/* Project page (about.html). Tokens and window chrome come from the app. See DESIGN.md. */
+@import './variables.css';
+@import './win95.css';
+
+/* The app shell locks scrolling. This page is a document. */
+html,
+body {
+  height: auto;
+  overflow-y: visible;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 4rem;
+}
+
+body {
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.site-bar,
+.site-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3xs) var(--space-sm);
+  padding: var(--space-3xs) var(--space-sm);
+  background-color: var(--color-paper-2);
+}
+
+.site-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--color-rule);
+}
+
+.site-bar nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-sm);
+}
+
+.site-foot {
+  justify-content: center;
+  border-top: 2px solid var(--color-bevel-light);
+}
+
+.site-bar a,
+.site-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-ink);
+  font-size: 0.875rem;
+}
+
+.site-bar a {
+  text-decoration: none;
+}
+
+.site-bar a:hover {
+  text-decoration: underline;
+}
+
+.site-bar .site-name {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.skip-link {
+  position: absolute;
+  top: var(--space-2xs);
+  left: var(--space-2xs);
+  z-index: 20;
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+}
+
+main {
+  display: grid;
+  gap: var(--space-lg);
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-sm) var(--space-xl);
+}
+
+main > * {
+  min-width: 0;
+}
+
+main h1 {
+  max-width: 18ch;
+  font-size: clamp(1.875rem, 5vw, 3rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+main .win-titlebar-title {
+  padding: 2px 0;
+  font-size: 1rem;
+}
+
+.lead {
+  max-width: 54ch;
+  margin-top: var(--space-xs);
+  font-size: 1.125rem;
+}
+
+.intro-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-lg) var(--space-md);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+}
+
+.actions .win-btn {
+  min-height: 2.75rem;
+  padding: 0 var(--space-sm);
+  font-size: 0.9375rem;
+}
+
+.btn-primary {
+  outline: 1px solid var(--color-bevel-dark);
+  font-weight: 700;
+}
+
+.shot {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.section-body {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+}
+
+.section-body a {
+  color: inherit;
+}
+
+.steps {
+  max-width: 46rem;
+  padding: var(--space-md) var(--space-md) var(--space-md) 3.25rem;
+}
+
+.steps li + li {
+  margin-top: var(--space-sm);
+}
+
+.steps li::marker {
+  font-weight: 700;
+}
+
+.steps h3 {
+  font-size: 1.0625rem;
+}
+
+.split-body {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  align-items: center;
+}
+
+.facts {
+  display: grid;
+  gap: var(--space-xs);
+  max-width: 46rem;
+  padding-left: var(--space-sm);
+}
+
+.split-body .facts {
+  padding: var(--space-md) var(--space-md) var(--space-md) var(--space-lg);
+}
+
+.data-list > div {
+  display: grid;
+  grid-template-columns: 12rem 1fr;
+  gap: var(--space-3xs) var(--space-md);
+  padding: var(--space-xs) 0;
+}
+
+.data-list > div + div {
+  border-top: 1px solid var(--color-rule);
+}
+
+.data-list dt {
+  font-weight: 700;
+}
+
+code {
+  font-family: var(--font-mono);
+}
+
+@media (max-width: 45rem) {
+  .split-body,
+  .data-list > div {
+    grid-template-columns: 1fr;
+  }
+
+  .intro-body {
+    padding: var(--space-md) var(--space-sm);
+  }
+}
