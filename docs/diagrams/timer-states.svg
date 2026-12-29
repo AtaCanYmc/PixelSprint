@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 896 424" width="896" height="424" role="img" aria-labelledby="timer-states-title timer-states-desc">
+  <title id="timer-states-title">Timer states</title>
+  <desc id="timer-states-desc">A preset or an extension starts the timer. The host can pause, resume or extend it. It expires at zero, and extending an expired timer runs it again. Reset removes the timer from any state.</desc>
+  <defs>
+    <linearGradient id="timer-states-bar"><stop stop-color="#000080"/><stop offset="1" stop-color="#1084d0"/></linearGradient>
+    <marker id="timer-states-arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto-start-reverse"><polygon points="0 0, 10 4, 0 8" fill="#0a0a0a"/></marker>
+  </defs>
+  <rect width="896" height="424" fill="#c0c0c0"/>
+  <path d="M1,423 V1 H895" fill="none" stroke="#ffffff" stroke-width="2"/>
+  <path d="M1,423 H895 V1" fill="none" stroke="#0a0a0a" stroke-width="2"/>
+  <rect x="4" y="4" width="888" height="28" fill="url(#timer-states-bar)"/>
+  <text x="14" y="23" fill="#ffffff" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700">Timer states</text>
+  <circle cx="32" cy="248" r="6" fill="#0a0a0a"/>
+  <path d="M38,248 H72" fill="none" stroke="#0a0a0a" stroke-width="1.5" marker-end="url(#timer-states-arrow)"/>
+  <path d="M232,232 H376" fill="none" stroke="#0a0a0a" stroke-width="1.5" marker-end="url(#timer-states-arrow)"/>
+  <path d="M376,264 H232" fill="none" stroke="#0a0a0a" stroke-width="1.5" marker-end="url(#timer-states-arrow)"/>
+  <path d="M432,152 V124 Q432,116 440,116 H480 Q488,116 488,124 V152" fill="none" stroke="#0a0a0a" stroke-width="1.5" marker-end="url(#timer-states-arrow)"/>
+  <path d="M552,168 H704" fill="none" stroke="#0a0a0a" stroke-width="1.5" marker-end="url(#timer-states-arrow)"/>
+  <path d="M704,200 H552" fill="none" stroke="#0a0a0a" stroke-width="1.5" marker-end="url(#timer-states-arrow)"/>
+  <path d="M552,296 H704" fill="none" stroke="#0a0a0a" stroke-width="1.5" marker-end="url(#timer-states-arrow)"/>
+  <path d="M704,328 H552" fill="none" stroke="#0a0a0a" stroke-width="1.5" marker-end="url(#timer-states-arrow)"/>
+  <path d="M784,152 V84 Q784,76 776,76 H160 Q152,76 152,84 V216" fill="none" stroke="#0a0a0a" stroke-width="1.5" marker-end="url(#timer-states-arrow)"/>
+  <path d="M784,344 V380 Q784,388 776,388 H160 Q152,388 152,380 V280" fill="none" stroke="#0a0a0a" stroke-width="1.5" marker-end="url(#timer-states-arrow)"/>
+  <rect x="249.5" y="212" width="109" height="14" fill="#c0c0c0"/>
+  <text x="304" y="223" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="13" text-anchor="middle">preset, extend</text>
+  <rect x="282" y="272" width="44" height="14" fill="#c0c0c0"/>
+  <text x="304" y="283" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="13" text-anchor="middle">reset</text>
+  <rect x="498" y="118" width="51" height="14" fill="#c0c0c0"/>
+  <text x="502" y="129" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="13">extend</text>
+  <rect x="606" y="148" width="44" height="14" fill="#c0c0c0"/>
+  <text x="628" y="159" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="13" text-anchor="middle">pause</text>
+  <rect x="573.5" y="208" width="109" height="14" fill="#c0c0c0"/>
+  <text x="628" y="219" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="13" text-anchor="middle">resume, extend</text>
+  <rect x="591.5" y="276" width="73" height="14" fill="#c0c0c0"/>
+  <text x="628" y="287" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="13" text-anchor="middle">reaches 0</text>
+  <rect x="602.5" y="336" width="51" height="14" fill="#c0c0c0"/>
+  <text x="628" y="347" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="13" text-anchor="middle">extend</text>
+  <rect x="442" y="56" width="44" height="14" fill="#c0c0c0"/>
+  <text x="464" y="67" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="13" text-anchor="middle">reset</text>
+  <rect x="442" y="396" width="44" height="14" fill="#c0c0c0"/>
+  <text x="464" y="407" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="13" text-anchor="middle">reset</text>
+  <rect x="72" y="216" width="160" height="64" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.5"/>
+  <text x="152" y="244" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" text-anchor="middle">Unset</text>
+  <text x="152" y="263" fill="#3d3d3d" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="12" text-anchor="middle">no timer</text>
+  <rect x="376" y="152" width="176" height="192" fill="#000080" stroke="#0a0a0a" stroke-width="1.5"/>
+  <text x="464" y="244" fill="#ffffff" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" text-anchor="middle">Running</text>
+  <text x="464" y="263" fill="#ffffff" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="12" text-anchor="middle">counts down each second</text>
+  <rect x="704" y="152" width="160" height="64" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.5"/>
+  <text x="784" y="180" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" text-anchor="middle">Paused</text>
+  <text x="784" y="199" fill="#3d3d3d" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="12" text-anchor="middle">time is frozen</text>
+  <rect x="704" y="280" width="160" height="64" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.5"/>
+  <text x="784" y="308" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" text-anchor="middle">Expired</text>
+  <text x="784" y="327" fill="#3d3d3d" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="12" text-anchor="middle">only the host adds cards</text>
+</svg>

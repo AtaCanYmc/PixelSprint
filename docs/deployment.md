@@ -41,10 +41,4 @@ npx vite preview
 
 ## Release Flow
 
-```mermaid
-flowchart LR
-    A["feat/fix commit on main"] --> B["release-please PR"]
-    B -->|"merge"| C["Tag vX.Y.Z and CHANGELOG"]
-    A --> D["deploy.yml"]
-    D --> E["GitHub Pages"]
-```
+![A commit on main runs deploy.yml, which publishes GitHub Pages. A feat or fix commit also updates the release-please PR, and merging that creates the tag and changelog entry.](diagrams/release-flow.svg)

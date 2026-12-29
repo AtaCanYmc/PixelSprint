@@ -14,16 +14,7 @@
 
 Non-alphanumeric characters are stripped from the session ID before building peer IDs.
 
-```mermaid
-flowchart TD
-    A["Client opens session"] --> B["Open BroadcastChannel"]
-    A --> D{"Claim pxs-host-id"}
-    D -->|"success"| E["Act as hub, accept connections"]
-    D -->|"unavailable-id"| F["Register own peer, connect to hub"]
-    F -->|"hub lost or unreachable"| H["Wait with jittered backoff"]
-    H --> D
-    A --> G["Broadcast REQUEST_SYNC"]
-```
+![Joining a session: open the BroadcastChannel, ask for state, and claim the hub ID. On success the device becomes the hub. If the ID is taken it joins as a guest, and when the hub is lost it waits and claims again.](diagrams/peer-connection.svg)
 
 The hub is the first device online, which is not always the session host. If it leaves, another device takes over. See [Hub Loss](#hub-loss).
 

@@ -16,6 +16,7 @@ editorial (Utilitarian Win95 & Terminal Retro Workbench)
 
 - App pages: Workbench (Win95 desktop shell, launcher window, 3-column board window, native top-layer `<dialog>` modals, bottom taskbar)
 - Project page (`about.html`): the same window chrome on a scrolling document. Body text is 16px, styles live in `src/css/about.css`
+- Diagrams (`docs/diagrams/*.svg`): hand-written SVG in the light Win95 palette, 896px wide, one navy box for the focal element. The background is opaque, so one file works on light and dark pages
 
 ## Theme (OKLCH Token System)
 

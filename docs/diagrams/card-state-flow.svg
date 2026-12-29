@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 896 556" width="896" height="556" role="img" aria-labelledby="card-state-flow-title card-state-flow-desc">
+  <title id="card-state-flow-title">State flow when a card is added</title>
+  <desc id="card-state-flow-desc">A component calls addCard. The store checks the timer, saves to localStorage, notifies components, then hands ADD_CARD to the sync engine, which sends it to peers. An event from a peer goes through the sync engine to the store, which saves it and notifies components.</desc>
+  <defs>
+    <linearGradient id="card-state-flow-bar"><stop stop-color="#000080"/><stop offset="1" stop-color="#1084d0"/></linearGradient>
+    <marker id="card-state-flow-arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto-start-reverse"><polygon points="0 0, 10 4, 0 8" fill="#0a0a0a"/></marker>
+  </defs>
+  <rect width="896" height="556" fill="#c0c0c0"/>
+  <path d="M1,555 V1 H895" fill="none" stroke="#ffffff" stroke-width="2"/>
+  <path d="M1,555 H895 V1" fill="none" stroke="#0a0a0a" stroke-width="2"/>
+  <rect x="4" y="4" width="888" height="28" fill="url(#card-state-flow-bar)"/>
+  <text x="14" y="23" fill="#ffffff" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700">What happens when a card is added</text>
+  <line x1="96" y1="96" x2="96" y2="532" stroke="#3d3d3d" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="272" y1="96" x2="272" y2="532" stroke="#3d3d3d" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="448" y1="96" x2="448" y2="532" stroke="#3d3d3d" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="624" y1="96" x2="624" y2="532" stroke="#3d3d3d" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="800" y1="96" x2="800" y2="532" stroke="#3d3d3d" stroke-width="1" stroke-dasharray="3,3"/>
+  <path d="M98,140 H270" fill="none" stroke="#0a0a0a" stroke-width="1.5" marker-end="url(#card-state-flow-arrow)"/>
+  <path d="M274,168 H300 Q308,168 308,176 V184 Q308,192 300,192 H274" fill="none" stroke="#0a0a0a" stroke-width="1.5" marker-end="url(#card-state-flow-arrow)"/>
+  <path d="M274,232 H446" fill="none" stroke="#0a0a0a" stroke-width="1.5" marker-end="url(#card-state-flow-arrow)"/>
+  <path d="M270,264 H98" fill="none" stroke="#0a0a0a" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#card-state-flow-arrow)"/>
+  <path d="M274,296 H622" fill="none" stroke="#0a0a0a" stroke-width="1.5" marker-end="url(#card-state-flow-arrow)"/>
+  <path d="M626,328 H798" fill="none" stroke="#0a0a0a" stroke-width="1.5" marker-end="url(#card-state-flow-arrow)"/>
+  <line x1="32" y1="364" x2="864" y2="364" stroke="#3d3d3d" stroke-width="1"/>
+  <path d="M798,408 H626" fill="none" stroke="#0a0a0a" stroke-width="1.5" marker-end="url(#card-state-flow-arrow)"/>
+  <path d="M622,440 H274" fill="none" stroke="#0a0a0a" stroke-width="1.5" marker-end="url(#card-state-flow-arrow)"/>
+  <path d="M274,472 H446" fill="none" stroke="#0a0a0a" stroke-width="1.5" marker-end="url(#card-state-flow-arrow)"/>
+  <path d="M270,504 H98" fill="none" stroke="#0a0a0a" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#card-state-flow-arrow)"/>
+  <rect x="145" y="120" width="78" height="14" fill="#c0c0c0"/>
+  <text x="184.0" y="131" fill="#0a0a0a" font-family="'Courier New', Courier, monospace" font-size="13" font-weight="700" text-anchor="middle">addCard()</text>
+  <rect x="314" y="174" width="282" height="14" fill="#c0c0c0"/>
+  <text x="318" y="185" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="13">stop if the timer expired, unless host</text>
+  <rect x="341.5" y="212" width="37" height="14" fill="#c0c0c0"/>
+  <text x="360.0" y="223" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="13" text-anchor="middle">save</text>
+  <rect x="158.5" y="244" width="51" height="14" fill="#c0c0c0"/>
+  <text x="184.0" y="255" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="13" text-anchor="middle">notify</text>
+  <rect x="325" y="276" width="70" height="14" fill="#c0c0c0"/>
+  <text x="360" y="287" fill="#0a0a0a" font-family="'Courier New', Courier, monospace" font-size="13" font-weight="700" text-anchor="middle">ADD_CARD</text>
+  <rect x="693.5" y="308" width="37" height="14" fill="#c0c0c0"/>
+  <text x="712.0" y="319" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="13" text-anchor="middle">send</text>
+  <rect x="372" y="357" width="152" height="14" fill="#c0c0c0"/>
+  <text x="448" y="368" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="13" text-anchor="middle">When a peer adds one</text>
+  <rect x="677" y="388" width="70" height="14" fill="#c0c0c0"/>
+  <text x="712.0" y="399" fill="#0a0a0a" font-family="'Courier New', Courier, monospace" font-size="13" font-weight="700" text-anchor="middle">ADD_CARD</text>
+  <rect x="507" y="420" width="58" height="14" fill="#c0c0c0"/>
+  <text x="536" y="431" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="13" text-anchor="middle">deliver</text>
+  <rect x="341.5" y="452" width="37" height="14" fill="#c0c0c0"/>
+  <text x="360.0" y="463" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="13" text-anchor="middle">save</text>
+  <rect x="158.5" y="484" width="51" height="14" fill="#c0c0c0"/>
+  <text x="184.0" y="495" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="13" text-anchor="middle">notify</text>
+  <rect x="24" y="52" width="144" height="44" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.5"/>
+  <text x="96" y="79" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" text-anchor="middle">Component</text>
+  <rect x="200" y="52" width="144" height="44" fill="#000080" stroke="#0a0a0a" stroke-width="1.5"/>
+  <text x="272" y="79" fill="#ffffff" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" text-anchor="middle">RetroStore</text>
+  <rect x="376" y="52" width="144" height="44" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.5"/>
+  <text x="448" y="79" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" text-anchor="middle">localStorage</text>
+  <rect x="552" y="52" width="144" height="44" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.5"/>
+  <text x="624" y="79" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" text-anchor="middle">Sync engine</text>
+  <rect x="728" y="52" width="144" height="44" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.5"/>
+  <text x="800" y="79" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" text-anchor="middle">Peers</text>
+</svg>
