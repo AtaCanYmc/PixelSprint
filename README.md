@@ -109,15 +109,7 @@ Details are in [docs/features.md](docs/features.md).
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    UI["Components<br/>src/components"] -->|actions| Store["RetroStore<br/>src/core/store.ts"]
-    Store -->|subscribe| UI
-    Store <--> LS[("localStorage")]
-    Store <-->|RealtimeMessage| Sync["RealtimeSyncEngine<br/>src/core/sync.ts"]
-    Sync <--> BC["BroadcastChannel<br/>same browser"]
-    Sync <--> P2P["PeerJS WebRTC<br/>other devices"]
-```
+![Module overview: components send actions to RetroStore, which notifies them, saves to localStorage and exchanges events with RealtimeSyncEngine over BroadcastChannel and PeerJS WebRTC.](docs/diagrams/module-overview.svg)
 
 See [docs/architecture.md](docs/architecture.md) and [docs/sync-protocol.md](docs/sync-protocol.md).
 

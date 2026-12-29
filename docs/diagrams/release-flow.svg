@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 896 264" width="896" height="264" role="img" aria-labelledby="release-flow-title release-flow-desc">
+  <title id="release-flow-title">From commit to release</title>
+  <desc id="release-flow-desc">Every push to main runs deploy.yml, which publishes GitHub Pages. A feat or fix commit also opens or updates the release-please pull request. Merging that pull request creates the version tag and changelog entry.</desc>
+  <defs>
+    <linearGradient id="release-flow-bar"><stop stop-color="#000080"/><stop offset="1" stop-color="#1084d0"/></linearGradient>
+    <marker id="release-flow-arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto-start-reverse"><polygon points="0 0, 10 4, 0 8" fill="#0a0a0a"/></marker>
+  </defs>
+  <rect width="896" height="264" fill="#c0c0c0"/>
+  <path d="M1,263 V1 H895" fill="none" stroke="#ffffff" stroke-width="2"/>
+  <path d="M1,263 H895 V1" fill="none" stroke="#0a0a0a" stroke-width="2"/>
+  <rect x="4" y="4" width="888" height="28" fill="url(#release-flow-bar)"/>
+  <text x="14" y="23" fill="#ffffff" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700">From commit to release</text>
+  <path d="M240,96 H344" fill="none" stroke="#0a0a0a" stroke-width="1.5" marker-end="url(#release-flow-arrow)"/>
+  <path d="M552,96 H656" fill="none" stroke="#0a0a0a" stroke-width="1.5" marker-end="url(#release-flow-arrow)"/>
+  <path d="M136,128 V192 Q136,200 144,200 H344" fill="none" stroke="#0a0a0a" stroke-width="1.5" marker-end="url(#release-flow-arrow)"/>
+  <path d="M552,200 H656" fill="none" stroke="#0a0a0a" stroke-width="1.5" marker-end="url(#release-flow-arrow)"/>
+  <rect x="582" y="76" width="44" height="14" fill="#c0c0c0"/>
+  <text x="604" y="87" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="13" text-anchor="middle">merge</text>
+  <rect x="32" y="64" width="208" height="64" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.5"/>
+  <text x="136" y="92" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" text-anchor="middle">Commit on main</text>
+  <text x="136" y="111" fill="#3d3d3d" font-family="'Courier New', Courier, monospace" font-size="12" text-anchor="middle">feat: or fix:</text>
+  <rect x="344" y="64" width="208" height="64" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.5"/>
+  <text x="448" y="92" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" text-anchor="middle">Release PR</text>
+  <text x="448" y="111" fill="#3d3d3d" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="12" text-anchor="middle">release-please</text>
+  <rect x="656" y="64" width="208" height="64" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.5"/>
+  <text x="760" y="92" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" text-anchor="middle">Tag vX.Y.Z</text>
+  <text x="760" y="111" fill="#3d3d3d" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="12" text-anchor="middle">and CHANGELOG.md</text>
+  <rect x="344" y="168" width="208" height="64" fill="#ffffff" stroke="#0a0a0a" stroke-width="1.5"/>
+  <text x="448" y="196" fill="#0a0a0a" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" text-anchor="middle">Build and deploy</text>
+  <text x="448" y="215" fill="#3d3d3d" font-family="'Courier New', Courier, monospace" font-size="12" text-anchor="middle">deploy.yml</text>
+  <rect x="656" y="168" width="208" height="64" fill="#000080" stroke="#0a0a0a" stroke-width="1.5"/>
+  <text x="760" y="196" fill="#ffffff" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" text-anchor="middle">GitHub Pages</text>
+  <text x="760" y="215" fill="#ffffff" font-family="Tahoma, Verdana, 'DejaVu Sans', sans-serif" font-size="12" text-anchor="middle">the live app</text>
+</svg>

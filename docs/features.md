@@ -38,19 +38,7 @@ New sessions start masked. While cards are masked, every client renders card tex
 
 The host broadcasts `UPDATE_TIMER` when the timer starts, pauses, resumes, is extended, is reset or expires. It does not broadcast each tick. When the countdown reaches zero, `isExpired` becomes true and participants get an alert instead of the add-card modal. The host can still add cards and can extend the timer to reopen entry.
 
-```mermaid
-stateDiagram-v2
-    [*] --> Unset
-    Unset --> Running: preset
-    Running --> Paused: pause
-    Paused --> Running: resume
-    Running --> Expired: reaches 0
-    Expired --> Running: extend
-    Running --> Running: extend
-    Running --> Unset: reset
-    Paused --> Unset: reset
-    Expired --> Unset: reset
-```
+![Timer states: a preset or extension starts the timer. Running can pause, extend or reach zero. Paused resumes, expired can be extended, and reset returns any state to unset.](diagrams/timer-states.svg)
 
 ## Voting
 

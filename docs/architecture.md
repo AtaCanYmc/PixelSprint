@@ -35,25 +35,7 @@ PixelSprint is a single-page TypeScript app built with Vite. A second static pag
 
 ## State Flow
 
-```mermaid
-sequenceDiagram
-    participant C as Component
-    participant S as RetroStore
-    participant L as localStorage
-    participant E as SyncEngine
-    participant P as Remote peers
-
-    C->>S: addCard(category, text)
-    S->>S: guard: timer expired and not host
-    S->>L: save cards
-    S->>E: broadcast ADD_CARD
-    E->>P: BroadcastChannel and WebRTC
-    S-->>C: notify subscribers
-    P->>E: incoming event
-    E->>S: listener callback
-    S->>L: save
-    S-->>C: notify subscribers
-```
+![Adding a card: the component calls addCard, the store checks the timer, saves, notifies components, then sends ADD_CARD to peers. A card from a peer is delivered to the store, saved, and components are notified.](diagrams/card-state-flow.svg)
 
 Every component subscribes with `store.subscribe()` and `i18n.subscribe()`. On any change it re-reads state and updates its DOM. There is no virtual DOM or diffing.
 
